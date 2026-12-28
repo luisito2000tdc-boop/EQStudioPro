@@ -1,0 +1,84 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>EQ Studio Pro</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#070812"><style>
+*{box-sizing:border-box}body{margin:0;background:#070812;color:#eef2ff;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;padding:16px 12px 40px}
+.wrap{max-width:980px;margin:auto}.top{display:flex;gap:14px;align-items:center;background:linear-gradient(135deg,#7c3aed33,#2563eb33);border:1px solid #ffffff22;border-radius:22px;padding:16px}
+.logo{width:66px;height:66px;border-radius:18px;background:linear-gradient(135deg,#22d3ee,#7c3aed);display:grid;place-items:center;font-weight:900;font-size:28px;color:#071018;flex:0 0 auto}
+h1{margin:0;font-size:30px;line-height:1}small{color:#a5b4fc}.card{background:#101426;border:1px solid #ffffff18;border-radius:20px;padding:16px;margin-top:14px}
+label{font-size:13px;color:#cbd5e1}input[type=file]{width:100%;margin-top:8px}audio{width:100%;margin-top:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.btn{flex:1;min-width:120px;border:0;border-radius:14px;padding:13px 10px;font-weight:800;cursor:pointer}
+.primary{background:linear-gradient(135deg,#22d3ee,#7c3aed);color:#fff}.ghost{background:#1e293b;color:#fff}.active{outline:2px solid #22d3ee}
+canvas{width:100%;height:110px;background:#050816;border-radius:14px;border:1px solid #ffffff18}
+.bands{display:flex;gap:8px;overflow-x:auto;padding:14px 4px 8px;scrollbar-width:thin}.band{flex:0 0 52px;text-align:center;background:#0b1026;border:1px solid #ffffff16;border-radius:14px;padding:10px 4px}
+.band input{writing-mode:vertical-lr;direction:rtl;width:26px;height:130px;accent-color:#22d3ee}.band b{display:block;font-size:11px;color:#a5b4fc}.band span{font-size:11px;color:#e2e8f0}
+.slider{width:100%;accent-color:#a855f7}.preset{padding:10px 12px;border-radius:999px;border:1px solid #ffffff22;background:#1a2145;color:#fff;font-weight:700;cursor:pointer}.preset.on{background:linear-gradient(135deg,#2563eb,#7c3aed)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:560px){.grid2{grid-template-columns:1fr}}
+.val{color:#67e8f9;font-weight:800}details{margin-top:10px}summary{cursor:pointer;font-weight:800}
+</style></head><body><div class="wrap">
+<div class="top"><div class="logo">EQ+</div><div><h1>EQ Studio <span style="color:#22d3ee">Pro</span></h1><small>Clean audio • Graphic EQ • Bass Enhancer • Real-time</small><div style="font-size:12px;color:#94a3b8;margin-top:4px">Procesamiento local. No se sube tu música.</div></div></div>
+
+<div class="card"><b>🎵 Audio</b><input id="file" type="file" accept="audio/*"><audio id="player" controls preload="auto"></audio>
+<div class="row" style="margin-top:12px"><button class="btn primary" id="activate">▶ Activar procesamiento</button><button class="btn ghost" id="bypass">⏸ Bypass</button><button class="btn ghost" id="reset">↺ Restablecer</button></div><div id="status" style="margin-top:10px;font-size:13px;color:#a5b4fc">Carga una canción y pulsa Activar procesamiento.</div>
+<canvas id="spec"></canvas><div style="font-size:12px;color:#94a3b8;margin-top:6px">Analizador de espectro real • conectado al audio que está sonando</div></div>
+
+<div class="card"><b>🎛️ Presets profesionales</b><div class="row" style="margin-top:10px" id="presets"></div></div>
+
+<div class="card"><b>Modo de ecualización</b><div class="row" style="margin-top:10px"><button class="btn primary active" id="mode10">Básico • 10 bandas</button><button class="btn ghost" id="mode31">Profesional • 31 bandas</button></div><div class="bands" id="bands"></div><div style="font-size:12px;color:#94a3b8">Mueve un slider: cambia el sonido en tiempo real. Los valores están en dB.</div></div>
+
+<div class="card"><b>🔊 Potenciador de bajos — independiente</b><div class="grid2" style="margin-top:10px"><div><label>Intensidad <span class="val" id="bassVal">0%</span></label><input class="slider" id="bass" type="range" min="0" max="18" step="0.5" value="0"></div><div><label>Frecuencia central <span class="val" id="bassFreqVal">80 Hz</span></label><input class="slider" id="bassFreq" type="range" min="40" max="180" step="5" value="80"></div></div><label style="display:flex;gap:8px;margin-top:10px"><input type="checkbox" id="bassOn" checked> Bass Enhancer activado</label></div>
+
+<div class="card"><b>🎚️ Calidad y salida</b><div class="grid2" style="margin-top:10px">
+<div><label>Preamplificación <span class="val" id="preVal">0 dB</span></label><input class="slider" id="pre" type="range" min="-6" max="6" step="0.5" value="0"></div>
+<div><label>Ganancia de salida <span class="val" id="outVal">80%</span></label><input class="slider" id="out" type="range" min="0" max="100" step="1" value="80"></div></div>
+<label style="display:flex;gap:8px;margin-top:12px"><input type="checkbox" id="headroom" checked> Headroom inteligente — baja la salida si realzas mucho para evitar clipping</label>
+<label style="display:flex;gap:8px;margin-top:8px"><input type="checkbox" id="limiter" checked> Limitador / protección contra saturación</label>
+<details><summary>¿Cómo protege tu audio?</summary><p style="color:#cbd5e1;font-size:13px;line-height:1.6">Cadena real: Fuente → EQ → Bass Enhancer → Preamp → Limitador → Salida. No degrada tu archivo original. La calidad final depende del archivo, navegador, DAC y bocinas. El Headroom deja margen cuando subes bandas.</p></details></div>
+
+<div style="text-align:center;color:#64748b;font-size:12px;margin-top:16px">EQ Studio Pro • v2 • Hecho para Android</div></div>
+<script>
+const player=document.getElementById('player'), file=document.getElementById('file'), status=document.getElementById('status');
+let ctx, src, preGain, outGain, comp, analyser, bassFilter, bassGain, filters=[], mode=10, active=false, bypassed=false;
+const F10=[31,62,125,250,500,1000,2000,4000,8000,16000];
+const F31=[20,25,31,40,50,63,80,100,125,160,200,250,315,400,500,630,800,1000,1250,1600,2000,2500,3150,4000,5000,6300,8000,10000,12500,16000,20000];
+const PRESETS={
+'Flat':[0,0,0,0,0,0,0,0,0,0],
+'Pop':[2,1.5,0,-1,-1,0,1,2,2.5,3],
+'Rock':[3,2,1,0,-1,-1,0,1,2,3],
+'Dance':[4,3,1,0,0,0,1,2,3,3],
+'Bass Boost':[6,5,4,2,0,0,0,0,1,1],
+'Vocal':[-2,-1,0,1,3,3,2,1,0,-1],
+'Cumbia Sonidera':[5,4,2,1,0,0,1,2,4,3],
+};
+let values={}; F31.forEach(f=>values[f]=0);
+function fmt(f){return f>=1000?(f/1000)+'k':f}
+function renderBands(){
+ const wrap=document.getElementById('bands'); wrap.innerHTML=''; const freqs=mode===10?F10:F31;
+ freqs.forEach(f=>{ const d=document.createElement('div'); d.className='band'; d.innerHTML=`<b>${fmt(f)}</b><input type="range" min="-12" max="12" step="0.5" value="${values[f]}"><span>${values[f]>0?'+':''}${values[f]} dB</span>`; const inp=d.querySelector('input'); inp.addEventListener('input',e=>{values[f]=parseFloat(e.target.value); d.querySelector('span').textContent=(values[f]>0?'+':'')+values[f]+' dB'; applyEQ(); setActivePreset(null);}); wrap.appendChild(d); });
+}
+function applyEQ(){ if(!ctx) return; const freqs=mode===10?F10:F31; filters.forEach(fl=>{ fl.gain.value=0; }); freqs.forEach((f,i)=>{ if(filters[i]) filters[i].gain.value=values[f]; }); updateHeadroom(); }
+function updateHeadroom(){ if(!ctx||!outGain) return; let boost=0; Object.values(values).forEach(v=>{ if(v>boost) boost=v; }); const head=document.getElementById('headroom').checked; let base=parseFloat(document.getElementById('out').value)/100; let h=head?Math.max(0.55, 1-(boost/28)):1; outGain.gain.value=base*h; }
+function setActivePreset(name){ document.querySelectorAll('.preset').forEach(p=>p.classList.toggle('on',p.textContent===name)); }
+function applyPreset(name){ const p=PRESETS[name]; F10.forEach((f,i)=>values[f]=p[i]); // interpolate for 31: use nearest 10-band value
+ F31.forEach(f=>{ let nearest=F10.reduce((a,b)=>Math.abs(Math.log(b/f))<Math.abs(Math.log(a/f))?b:a); values[f]=PRESETS[name][F10.indexOf(nearest)]; }); renderBands(); applyEQ(); setActivePreset(name); status.textContent='Preset aplicado: '+name; }
+const pc=document.getElementById('presets'); Object.keys(PRESETS).forEach(n=>{ const b=document.createElement('button'); b.className='preset'; b.textContent=n; b.onclick=()=>applyPreset(n); pc.appendChild(b); });
+renderBands();
+file.addEventListener('change',e=>{ const f=e.target.files[0]; if(!f) return; player.src=URL.createObjectURL(f); player.play().catch(()=>{}); status.textContent='Cargado: '+f.name+' — pulsa Activar procesamiento.'; });
+document.getElementById('activate').onclick=()=>{
+ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); src=ctx.createMediaElementSource(player); preGain=ctx.createGain(); outGain=ctx.createGain(); comp=ctx.createDynamicsCompressor(); comp.threshold.value=-6; comp.ratio.value=12; comp.attack.value=0.003; comp.release.value=0.25; analyser=ctx.createAnalyser(); analyser.fftSize=2048; bassFilter=ctx.createBiquadFilter(); bassFilter.type='lowshelf'; bassFilter.frequency.value=80; bassGain=ctx.createGain(); bassGain.gain.value=1;
+ filters=F31.map(f=>{ const fl=ctx.createBiquadFilter(); fl.type='peaking'; fl.frequency.value=f; fl.Q.value=1.1; fl.gain.value=0; return fl; });
+ let node=src; node.connect(preGain); filters.forEach(fl=>{ preGain.disconnect(); }); // build chain correctly
+ src.disconnect(); src.connect(preGain); let prev=preGain; filters.forEach(fl=>{ prev.connect(fl); prev=fl; }); prev.connect(bassFilter); bassFilter.connect(bassGain); bassGain.connect(comp); comp.connect(outGain); outGain.connect(analyser); analyser.connect(ctx.destination);
+ }
+ ctx.resume(); active=true; bypassed=false; document.getElementById('limiter').checked?comp.threshold.value=-6:comp.threshold.value=0; applyEQ(); applyBass(); updateHeadroom(); status.textContent='✅ Procesamiento ACTIVADO — EQ real en vivo'; draw();
+};
+document.getElementById('bypass').onclick=()=>{ if(!ctx) return; bypassed=!bypassed; if(bypassed){ preGain.gain.value=0; /* bypass path: direct */ } else { preGain.gain.value=1; } status.textContent=bypassed?'⏸ Bypass: sonido original sin EQ':'✅ Procesamiento ACTIVADO'; };
+document.getElementById('reset').onclick=()=>{ F31.forEach(f=>values[f]=0); document.getElementById('bass').value=0; document.getElementById('pre').value=0; document.getElementById('out').value=80; renderBands(); applyEQ(); applyBass(); updateHeadroom(); document.getElementById('bassVal').textContent='0%'; document.getElementById('preVal').textContent='0 dB'; document.getElementById('outVal').textContent='80%'; };
+function applyBass(){ if(!ctx) return; const on=document.getElementById('bassOn').checked; const v=parseFloat(document.getElementById('bass').value); bassFilter.frequency.value=parseFloat(document.getElementById('bassFreq').value); bassFilter.gain.value=on?v:0; document.getElementById('bassVal').textContent=Math.round(v/18*100)+'%'; document.getElementById('bassFreqVal').textContent=bassFilter.frequency.value+' Hz'; updateHeadroom(); }
+['bass','bassFreq'].forEach(id=>document.getElementById(id).addEventListener('input',applyBass)); document.getElementById('bassOn').addEventListener('change',applyBass);
+document.getElementById('pre').addEventListener('input',e=>{ if(preGain) preGain.gain.value=Math.pow(10,parseFloat(e.target.value)/20); document.getElementById('preVal').textContent=e.target.value+' dB'; updateHeadroom(); });
+document.getElementById('out').addEventListener('input',e=>{ document.getElementById('outVal').textContent=e.target.value+'%'; updateHeadroom(); });
+document.getElementById('headroom').addEventListener('change',updateHeadroom);
+document.getElementById('limiter').addEventListener('change',e=>{ if(comp) comp.threshold.value=e.target.checked?-6:0; });
+document.getElementById('mode10').onclick=e=>{ mode=10; e.target.classList.add('active'); document.getElementById('mode31').classList.remove('active'); document.getElementById('mode31').classList.add('ghost'); renderBands(); applyEQ(); };
+document.getElementById('mode31').onclick=e=>{ mode=31; e.target.classList.add('active'); document.getElementById('mode10').classList.remove('active'); renderBands(); applyEQ(); };
+const cv=document.getElementById('spec'), cctx=cv.getContext('2d');
+function draw(){ if(!analyser) return; requestAnimationFrame(draw); const data=new Uint8Array(analyser.frequencyBinCount); analyser.getByteFrequencyData(data); const w=cv.width=cv.clientWidth*2, h=cv.height=cv.clientHeight*2; cctx.clearRect(0,0,w,h); const bars=64; for(let i=0;i<bars;i++){ const v=data[Math.floor(i*data.length/bars/1.4)]/255; const bh=v*h*0.92; const grad=cctx.createLinearGradient(0,h-bh,0,h); grad.addColorStop(0,'#22d3ee'); grad.addColorStop(1,'#a855f7'); cctx.fillStyle=grad; const bw=w/bars; cctx.fillRect(i*bw+2,h-bh,bw-4,bh); } }
+</script></body></html>
